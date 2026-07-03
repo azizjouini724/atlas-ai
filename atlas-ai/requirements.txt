@@ -1,0 +1,7 @@
+requests
+vosk
+pyttsx3
+sounddevice
+pdfplumber
+python-docx
+openpyxl
