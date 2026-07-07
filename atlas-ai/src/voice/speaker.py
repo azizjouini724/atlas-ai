@@ -1,27 +1,35 @@
 import pyttsx3
 
-_engine = None
+FRENCH_VOICE_KEYWORDS = ("fr", "french", "hortense", "julie")
 
 
-def _get_engine():
-    global _engine
-    if _engine is None:
-        _engine = pyttsx3.init()
-        _engine.setProperty("rate", 175)  # vitesse de parole
+def _pick_voice_id(engine):
+    for voice in engine.getProperty("voices"):
+        text = f"{voice.id} {voice.name}".lower()
+        if any(k in text for k in FRENCH_VOICE_KEYWORDS):
+            return voice.id
+    return None
 
-        # essaie de sélectionner une voix française si dispo
-        for voice in _engine.getProperty("voices"):
-            if "fr" in voice.id.lower() or "french" in voice.name.lower():
-                _engine.setProperty("voice", voice.id)
-                break
 
-    return _engine
+def create_engine():
+    """Crée un moteur pyttsx3 configuré (voix FR si dispo). Utilisé quand on a
+    besoin de pouvoir arrêter la lecture en plein milieu (ex: bouton toggle GUI)."""
+    engine = pyttsx3.init()
+    engine.setProperty("rate", 175)
+
+    voice_id = _pick_voice_id(engine)
+    if voice_id:
+        engine.setProperty("voice", voice_id)
+
+    return engine
 
 
 def speak(text: str):
-    """Fait parler l'assistant à voix haute."""
+    """Fait parler l'assistant à voix haute (mode simple, non interruptible)."""
     if not text:
         return
-    engine = _get_engine()
+
+    engine = create_engine()
     engine.say(text)
     engine.runAndWait()
+    engine.stop()

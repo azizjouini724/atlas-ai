@@ -93,3 +93,11 @@ def load_history(conversation_id: int) -> list[dict]:
     rows = cursor.fetchall()
     conn.close()
     return [{"role": role, "content": content} for role, content in rows]
+def delete_conversation(conversation_id: int):
+    """Supprime une discussion et tous ses messages."""
+    conn = _get_connection()
+    cursor = conn.cursor()
+    cursor.execute("DELETE FROM messages WHERE conversation_id = ?", (conversation_id,))
+    cursor.execute("DELETE FROM conversations WHERE id = ?", (conversation_id,))
+    conn.commit()
+    conn.close()
