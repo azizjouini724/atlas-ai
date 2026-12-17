@@ -1,10 +1,13 @@
 import sqlite3
+import os
 from datetime import datetime
 
 DB_PATH = "data/atlas.db"
 
 
+
 def _get_connection():
+    os.makedirs("data", exist_ok=True)
     conn = sqlite3.connect(DB_PATH)
     conn.execute("PRAGMA foreign_keys = ON")
     return conn
